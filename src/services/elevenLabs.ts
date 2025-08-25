@@ -85,7 +85,7 @@ export class ElevenLabsService {
           voice_settings: {
             stability: 0.5,
             similarity_boost: 0.5
-          }
+          },
           user_id: 'user_' + Date.now(),
           session_id: 'session_' + Date.now()
         })
