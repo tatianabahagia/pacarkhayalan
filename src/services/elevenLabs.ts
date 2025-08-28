@@ -46,9 +46,7 @@ export class ElevenLabsService {
 
   async conversationalAI(message: string): Promise<string> {
     try {
-      const response = await fetch(`https://api.elevenlabs.io/v1/convai/conversation`, {
-      }
-      )
+      const geminiService = GeminiService.getInstance();
       return await geminiService.generateResponse(message);
     } catch (error) {
       console.error('Error with Gemini conversational AI:', error);
@@ -79,25 +77,22 @@ export class ElevenLabsService {
           'xi-api-key': config.apiKey
         },
         body: JSON.stringify({
-          agent_id: config.agentId,
           text: text,
           model_id: "eleven_monolingual_v1",
           voice_settings: {
             stability: 0.5,
             similarity_boost: 0.5
-          },
-          user_id: 'user_' + Date.now(),
-          session_id: 'session_' + Date.now()
+          }
         })
       });
 
       if (!response.ok) {
         console.error('ElevenLabs API response:', await response.text());
-        throw new Error(`Conversational AI error: ${response.status}`);
+        throw new Error(`Text-to-speech error: ${response.status}`);
       }
 
       const audioBlob = await response.blob();
-      return result.audio_response?.text || result.text || 'Maaf sayang, aku tidak mengerti. Bisa ulangi lagi?';
+      const audioUrl = URL.createObjectURL(audioBlob);
       
       // Cache the result
       this.audioCache.set(text, audioUrl);
